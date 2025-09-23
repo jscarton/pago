@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g., v1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.21'
+        cache: true
+
+    - name: Run tests
+      run: make test
+
+    - name: Run GoReleaser
+      uses: goreleaser/goreleaser-action@v5
+      with:
+        distribution: goreleaser
+        version: latest
+        args: release --clean
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Create GitHub Release
+      if: github.event_name == 'push'
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref }}
+        release_name: Release ${{ github.ref }}
+        body: |
+          ## What's Changed
+          
+          See the [CHANGELOG](CHANGELOG.md) for detailed information about this release.
+          
+          ## Installation
+          
+          ### Binary
+          
+          Download the appropriate binary for your platform from the [releases page](https://github.com/jscarton/pago/releases).
+          
+          ### Go Module
+          
+          ```bash
+          go get github.com/jscarton/pago@${{ github.ref }}
+          ```
+          
+          ### Docker
+          
+          ```bash
+          docker pull jscarton/pago:${{ github.ref }}
+          ```
+        draft: false
+        prerelease: false

@@ -2,6 +2,8 @@
 # Automatically builds and releases binaries for multiple platforms
 # Documentation: https://goreleaser.com
 
+version: 1
+
 before:
   hooks:
     - go mod download
@@ -93,9 +95,6 @@ dockers:
       - --label=org.opencontainers.image.revision={{ .FullCommit }}
 
 release:
-  github:
-    owner: jscarton
-    name: pago
   draft: false
   prerelease: auto
   name_template: "{{ .ProjectName }} {{ .Version }}"

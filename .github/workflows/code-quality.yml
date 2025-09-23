@@ -20,11 +20,19 @@ jobs:
         go-version: '1.21'
         cache: true
 
+    - name: Install tools
+      run: |
+        # Install golangci-lint
+        go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+        
+        # Install Gosec
+        go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0
+        
+        # Add Go bin to PATH
+        echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+
     - name: Run code quality checks
       run: make check
-
-    - name: Install Gosec
-      run: go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0
 
     - name: Run security scan
       run: |

@@ -2,7 +2,7 @@
 # Automatically builds and releases binaries for multiple platforms
 # Documentation: https://goreleaser.com
 
-version: 1
+version: 2
 
 before:
   hooks:
@@ -11,7 +11,8 @@ before:
     - make test
 
 builds:
-  - env:
+  - id: pago
+    env:
       - CGO_ENABLED=0
     goos:
       - linux
@@ -34,11 +35,13 @@ builds:
         goarch: arm64
 
 archives:
-  - format: tar.gz
+  - id: pago
+    builds:
+      - pago
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
         format: zip
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - README.md
       - LICENSE
@@ -66,7 +69,7 @@ nfpms:
       - rpm
 
 snapshot:
-  name_template: "{{ incpatch .Version }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 
 changelog:
   sort: asc
@@ -78,14 +81,42 @@ changelog:
       - '^ci:'
   use: git
 
+docker_manifests:
+  - name_template: "jscarton/pago:{{ .Version }}"
+    image_templates:
+      - "jscarton/pago:{{ .Version }}-amd64"
+      - "jscarton/pago:{{ .Version }}-arm64"
+  - name_template: "jscarton/pago:latest"
+    image_templates:
+      - "jscarton/pago:latest-amd64"
+      - "jscarton/pago:latest-arm64"
+
 dockers:
-  - image_templates:
-      - "jscarton/pago:{{ .Version }}"
-      - "jscarton/pago:latest"
+  - id: pago-amd64
+    image_templates:
+      - "jscarton/pago:{{ .Version }}-amd64"
+      - "jscarton/pago:latest-amd64"
     dockerfile: Dockerfile
     goos: linux
     goarch: amd64
     build_flag_templates:
+      - --platform=linux/amd64
+      - --label=org.opencontainers.image.title=Pago
+      - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
+      - --label=org.opencontainers.image.url=https://github.com/jscarton/pago
+      - --label=org.opencontainers.image.source=https://github.com/jscarton/pago
+      - --label=org.opencontainers.image.version={{ .Version }}
+      - --label=org.opencontainers.image.created={{ .Date }}
+      - --label=org.opencontainers.image.revision={{ .FullCommit }}
+  - id: pago-arm64
+    image_templates:
+      - "jscarton/pago:{{ .Version }}-arm64"
+      - "jscarton/pago:latest-arm64"
+    dockerfile: Dockerfile
+    goos: linux
+    goarch: arm64
+    build_flag_templates:
+      - --platform=linux/arm64
       - --label=org.opencontainers.image.title=Pago
       - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
       - --label=org.opencontainers.image.url=https://github.com/jscarton/pago

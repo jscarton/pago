@@ -27,7 +27,12 @@ jobs:
       run: go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0
 
     - name: Run security scan
-      run: go run github.com/securego/gosec/v2/cmd/gosec@v2.19.0 ./... || true
+      run: |
+        echo "Running security scan..."
+        go run github.com/securego/gosec/v2/cmd/gosec@v2.19.0 ./... || echo "Security scan completed with findings"
+        
+        # Generate JSON report for artifacts
+        go run github.com/securego/gosec/v2/cmd/gosec@v2.19.0 -fmt json -out security-results.json ./... || echo "JSON report generation completed"
 
     - name: Run benchmarks
       run: make bench
@@ -41,3 +46,11 @@ jobs:
         name: documentation
         path: docs.txt
         retention-days: 30
+
+    - name: Upload security results
+      uses: actions/upload-artifact@v4
+      with:
+        name: security-results
+        path: security-results.json
+        retention-days: 30
+      if: always()

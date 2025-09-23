@@ -192,3 +192,8 @@ benchmark.json
 # Local development scripts
 dev.sh
 local.sh
+
+# Security scan results
+*.sarif
+security-results.json
+gosec-results.json

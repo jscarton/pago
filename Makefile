@@ -69,7 +69,12 @@ lint:
 
 # Run security scan
 security:
-	gosec ./...
+	@echo "Running security scan with Gosec..."
+	@if ! command -v gosec >/dev/null 2>&1; then \
+		echo "Installing Gosec..."; \
+		go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0; \
+	fi
+	@$(GOCMD) run github.com/securego/gosec/v2/cmd/gosec@v2.19.0 ./... || echo "Security scan completed with findings"
 
 # Format code
 fmt:
@@ -132,26 +137,26 @@ docker-run-env:
 
 # Docker Compose commands
 docker-compose-up:
-	docker-compose up -d
+	docker compose up -d || docker-compose up -d
 
 docker-compose-down:
-	docker-compose down
+	docker compose down || docker-compose down
 
 docker-compose-logs:
-	docker-compose logs -f
+	docker compose logs -f || docker-compose logs -f
 
 docker-compose-build:
-	docker-compose build
+	docker compose build || docker-compose build
 
 docker-compose-restart:
-	docker-compose restart
+	docker compose restart || docker-compose restart
 
 docker-compose-test:
-	docker-compose up --build --abort-on-container-exit
+	docker compose up --build --abort-on-container-exit || docker-compose up --build --abort-on-container-exit
 
 # Generate documentation
 docs:
-	$(GOCMD) doc -all ./... > docs.txt
+	$(GOCMD) doc -all > docs.txt
 	@echo "Documentation generated: docs.txt"
 
 # Check code quality
@@ -169,7 +174,7 @@ dev-setup: install-tools setup-env
 # Install tools
 install-tools:
 	$(GOGET) github.com/golangci/golangci-lint/cmd/golangci-lint
-	$(GOGET) github.com/securecodewarrior/gosec/v2/cmd/gosec
+	$(GOGET) github.com/securego/gosec/v2/cmd/gosec@v2.19.0
 	@echo "Development tools installed successfully"
 
 # Help

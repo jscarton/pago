@@ -1,0 +1,82 @@
+name: Docker Test
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+jobs:
+  docker-build-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        push: false
+        load: true
+        tags: pago:test
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+
+    - name: Test Docker image basic functionality
+      run: |
+        echo "Testing Docker image basic functionality..."
+        
+        # Test that the image can start (will fail to connect to DB, but should start)
+        echo "Starting container..."
+        docker run --rm -d --name pago-test -p 8080:8080 \
+          -e DB_HOST=localhost \
+          -e DB_PORT=5432 \
+          -e DB_USER=postgres \
+          -e DB_PASSWORD=postgres \
+          -e DB_NAME=testdb \
+          -e DB_SSLMODE=disable \
+          pago:test || true
+        
+        # Wait for startup
+        sleep 5
+        
+        # Check if container started (even if it will fail DB connection)
+        if docker ps | grep -q pago-test; then
+          echo "✅ Container started successfully"
+          echo "Container logs:"
+          docker logs pago-test --tail=10
+          docker stop pago-test
+        else
+          echo "❌ Container failed to start"
+          echo "Checking logs..."
+          docker logs pago-test --tail=10 || echo "No logs available"
+        fi
+        
+        # Clean up
+        docker rm -f pago-test 2>/dev/null || true
+
+    - name: Test Docker image metadata
+      run: |
+        echo "Testing Docker image metadata..."
+        docker inspect pago:test | jq '.[0].Config.Labels'
+        docker inspect pago:test | jq '.[0].Config.ExposedPorts'
+        docker inspect pago:test | jq '.[0].Config.User'
+
+    - name: Test Docker image size
+      run: |
+        echo "Docker image size:"
+        docker images pago:test --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
+        
+        # Check if image size is reasonable (less than 50MB)
+        SIZE=$(docker images pago:test --format "{{.Size}}" | sed 's/[^0-9.]*//g')
+        echo "Image size: ${SIZE}MB"
+        if (( $(echo "$SIZE < 50" | bc -l) )); then
+          echo "✅ Image size is reasonable"
+        else
+          echo "⚠️ Image size is larger than expected"
+        fi

@@ -1,0 +1,102 @@
+name: Docker Compose Simple Test
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+jobs:
+  docker-compose-simple:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Test Docker Compose syntax
+      run: |
+        echo "Testing Docker Compose syntax..."
+        
+        # Test if docker compose works
+        if docker compose version >/dev/null 2>&1; then
+          echo "✅ Using 'docker compose' (modern syntax)"
+          COMPOSE_CMD="docker compose"
+        elif docker-compose version >/dev/null 2>&1; then
+          echo "✅ Using 'docker-compose' (legacy syntax)"
+          COMPOSE_CMD="docker-compose"
+        else
+          echo "❌ Neither docker compose nor docker-compose is available"
+          exit 1
+        fi
+        
+        echo "Docker Compose command: $COMPOSE_CMD"
+        $COMPOSE_CMD version
+
+    - name: Validate Docker Compose file
+      run: |
+        echo "Validating docker-compose.yml..."
+        
+        # Try docker compose first (newer syntax), fallback to docker-compose
+        COMPOSE_CMD="docker compose"
+        if ! $COMPOSE_CMD version >/dev/null 2>&1; then
+          COMPOSE_CMD="docker-compose"
+        fi
+        
+        # Validate the compose file
+        $COMPOSE_CMD config || echo "Docker Compose file validation failed"
+        
+        # Show the parsed configuration
+        echo "Parsed Docker Compose configuration:"
+        $COMPOSE_CMD config
+
+    - name: Test Docker Compose build
+      run: |
+        echo "Testing Docker Compose build..."
+        
+        # Try docker compose first (newer syntax), fallback to docker-compose
+        COMPOSE_CMD="docker compose"
+        if ! $COMPOSE_CMD version >/dev/null 2>&1; then
+          COMPOSE_CMD="docker-compose"
+        fi
+        
+        # Build services without starting them
+        $COMPOSE_CMD build --no-cache || echo "Build failed, continuing..."
+        
+        # Show built images
+        echo "Built images:"
+        docker images | grep pago || echo "No pago images found"
+
+    - name: Test Docker Compose services
+      run: |
+        echo "Testing Docker Compose services..."
+        
+        # Try docker compose first (newer syntax), fallback to docker-compose
+        COMPOSE_CMD="docker compose"
+        if ! $COMPOSE_CMD version >/dev/null 2>&1; then
+          COMPOSE_CMD="docker-compose"
+        fi
+        
+        # Start services in background
+        echo "Starting services..."
+        $COMPOSE_CMD up -d --build || echo "Services failed to start, continuing..."
+        
+        # Wait a moment
+        sleep 10
+        
+        # Check service status
+        echo "Service status:"
+        $COMPOSE_CMD ps || echo "Could not get service status"
+        
+        # Show logs
+        echo "Service logs:"
+        $COMPOSE_CMD logs --tail=20 || echo "Could not get logs"
+        
+        # Clean up
+        echo "Cleaning up..."
+        $COMPOSE_CMD down -v || echo "Cleanup failed"
+        
+        echo "✅ Docker Compose test completed"

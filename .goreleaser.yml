@@ -2,6 +2,8 @@
 # Automatically builds and releases binaries for multiple platforms
 # Documentation: https://goreleaser.com
 
+version: 2
+
 before:
   hooks:
     - go mod download
@@ -9,7 +11,8 @@ before:
     - make test
 
 builds:
-  - env:
+  - id: pago
+    env:
       - CGO_ENABLED=0
     goos:
       - linux
@@ -32,11 +35,11 @@ builds:
         goarch: arm64
 
 archives:
-  - format: tar.gz
+  - id: pago
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
         format: zip
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - README.md
       - LICENSE
@@ -44,7 +47,6 @@ archives:
       - env.example
       - examples/
       - setup-env.sh
-      - Dockerfile
       - Makefile
       - .goreleaser.yml
 
@@ -64,7 +66,7 @@ nfpms:
       - rpm
 
 snapshot:
-  name_template: "{{ incpatch .Version }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 
 changelog:
   sort: asc
@@ -76,26 +78,7 @@ changelog:
       - '^ci:'
   use: git
 
-dockers:
-  - image_templates:
-      - "jscarton/pago:{{ .Version }}"
-      - "jscarton/pago:latest"
-    dockerfile: Dockerfile
-    goos: linux
-    goarch: amd64
-    build_flag_templates:
-      - --label=org.opencontainers.image.title=Pago
-      - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
-      - --label=org.opencontainers.image.url=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.source=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.version={{ .Version }}
-      - --label=org.opencontainers.image.created={{ .Date }}
-      - --label=org.opencontainers.image.revision={{ .FullCommit }}
-
 release:
-  github:
-    owner: jscarton
-    name: pago
   draft: false
   prerelease: auto
   name_template: "{{ .ProjectName }} {{ .Version }}"
@@ -117,11 +100,6 @@ release:
     go get github.com/jscarton/pago
     ```
 
-    ### Docker
-
-    ```bash
-    docker pull jscarton/pago:latest
-    ```
 
     ## Quick Start
 
@@ -147,7 +125,6 @@ release:
     - ✅ Automatic schema introspection
     - ✅ CRUD operations on tables and views
     - ✅ Environment-based configuration
-    - ✅ Docker support
     - ✅ Comprehensive examples
     - ✅ Unit tests and CI/CD
 

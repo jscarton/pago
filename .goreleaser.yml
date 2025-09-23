@@ -1,0 +1,159 @@
+# GoReleaser configuration for Pago - Postgres API to GO
+# Automatically builds and releases binaries for multiple platforms
+# Documentation: https://goreleaser.com
+
+before:
+  hooks:
+    - go mod download
+    - go mod tidy
+    - make test
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    main: ./cmd/example
+    binary: pago
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+    tags:
+      - netgo
+    ignore:
+      - goos: windows
+        goarch: arm64
+
+archives:
+  - format: tar.gz
+    format_overrides:
+      - goos: windows
+        format: zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - ENVIRONMENT.md
+      - env.example
+      - examples/
+      - setup-env.sh
+      - Dockerfile
+      - Makefile
+      - .goreleaser.yml
+
+checksum:
+  name_template: 'checksums.txt'
+
+nfpms:
+  - id: pago
+    package_name: pago
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    description: "Postgres API to GO - REST API for PostgreSQL databases"
+    homepage: "https://github.com/jscarton/pago"
+    maintainer: "Juan Scarton <jscarton@example.com>"
+    license: "MIT"
+    formats:
+      - deb
+      - rpm
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - '^ci:'
+  use: git
+
+dockers:
+  - image_templates:
+      - "jscarton/pago:{{ .Version }}"
+      - "jscarton/pago:latest"
+    dockerfile: Dockerfile
+    goos: linux
+    goarch: amd64
+    build_flag_templates:
+      - --label=org.opencontainers.image.title=Pago
+      - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
+      - --label=org.opencontainers.image.url=https://github.com/jscarton/pago
+      - --label=org.opencontainers.image.source=https://github.com/jscarton/pago
+      - --label=org.opencontainers.image.version={{ .Version }}
+      - --label=org.opencontainers.image.created={{ .Date }}
+      - --label=org.opencontainers.image.revision={{ .FullCommit }}
+
+release:
+  github:
+    owner: jscarton
+    name: pago
+  draft: false
+  prerelease: auto
+  name_template: "{{ .ProjectName }} {{ .Version }}"
+  header: |
+    ## Changelog
+
+    See the [CHANGELOG](CHANGELOG.md) for more details.
+
+  footer: |
+    ## Installation
+
+    ### Binary
+
+    Download the appropriate binary for your platform from the [releases page](https://github.com/jscarton/pago/releases).
+
+    ### Go Module
+
+    ```bash
+    go get github.com/jscarton/pago
+    ```
+
+    ### Docker
+
+    ```bash
+    docker pull jscarton/pago:latest
+    ```
+
+    ## Quick Start
+
+    1. **Setup Environment:**
+       ```bash
+       make setup-env
+       ```
+
+    2. **Run the Server:**
+       ```bash
+       make run
+       ```
+
+    3. **Access the API:**
+       - Health check: `GET http://localhost:8080/health`
+       - List tables: `GET http://localhost:8080/api/v1/tables`
+       - CRUD operations: `GET/POST/PUT/DELETE http://localhost:8080/api/v1/records`
+
+    ## Features
+
+    - ✅ REST API for PostgreSQL databases
+    - ✅ Multi-schema support (`schema.table` format)
+    - ✅ Automatic schema introspection
+    - ✅ CRUD operations on tables and views
+    - ✅ Environment-based configuration
+    - ✅ Docker support
+    - ✅ Comprehensive examples
+    - ✅ Unit tests and CI/CD
+
+    See [README.md](README.md) for detailed documentation.
+
+  mode: replace
+
+# Metadata
+project_name: pago

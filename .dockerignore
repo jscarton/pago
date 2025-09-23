@@ -1,0 +1,64 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+ENVIRONMENT.md
+docs.txt
+
+# Development files
+.env
+.env.local
+.env.*.local
+
+# Test files
+*_test.go
+test/
+tests/
+
+# Build artifacts
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+pago
+pago-*
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Coverage files
+coverage.out
+coverage.html
+
+# Examples (keep only the main example)
+examples/
+
+# Development scripts
+setup-env.sh
+
+# CI/CD files
+.github/
+.goreleaser.yml
+
+# Docker files
+Dockerfile
+.dockerignore

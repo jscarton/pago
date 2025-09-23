@@ -156,7 +156,7 @@ docker-compose-test:
 
 # Generate documentation
 docs:
-	$(GOCMD) doc -all ./... > docs.txt
+	$(GOCMD) doc -all > docs.txt
 	@echo "Documentation generated: docs.txt"
 
 # Check code quality

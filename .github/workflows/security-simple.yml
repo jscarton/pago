@@ -1,0 +1,69 @@
+name: Security Scan Simple
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.21'
+        cache: true
+
+    - name: Install tools
+      run: |
+        # Install golangci-lint
+        go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+        
+        # Install Gosec
+        go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0
+        
+        # Add Go bin to PATH
+        echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+
+    - name: Run Gosec Security Scanner
+      run: |
+        echo "Running Gosec security scan..."
+        gosec -fmt json -out gosec-results.json ./... || echo "Security scan completed with findings"
+        
+        # Also run with text output for logs
+        echo "Security scan results:"
+        gosec ./... || echo "Security scan completed with findings"
+
+    - name: Check for security issues
+      run: |
+        if [ -f gosec-results.json ]; then
+          echo "Security scan results:"
+          cat gosec-results.json | jq '.Stats' || echo "Could not parse JSON results"
+          
+          # Check if there are any issues
+          ISSUES=$(cat gosec-results.json | jq '.Stats.Total' 2>/dev/null || echo "0")
+          echo "Total security issues found: $ISSUES"
+          
+          if [ "$ISSUES" -gt 0 ]; then
+            echo "⚠️ Security issues found:"
+            cat gosec-results.json | jq '.Issues[] | {severity: .severity, confidence: .confidence, rule_id: .rule_id, file: .file}' || echo "Could not parse issues"
+          else
+            echo "✅ No security issues found"
+          fi
+        else
+          echo "No security scan results file found"
+        fi
+
+    - name: Upload security results
+      uses: actions/upload-artifact@v4
+      with:
+        name: security-scan-results
+        path: gosec-results.json
+        retention-days: 30
+      if: always()

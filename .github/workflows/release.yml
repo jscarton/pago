@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
       with:
         fetch-depth: 0
 
     - name: Set up Go
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@v6
       with:
         go-version: '1.21'
         cache: true
@@ -61,12 +61,6 @@ jobs:
           
           ```bash
           go get github.com/jscarton/pago@${{ github.ref }}
-          ```
-          
-          ### Docker
-          
-          ```bash
-          docker pull jscarton/pago:${{ github.ref }}
           ```
         draft: false
         prerelease: false

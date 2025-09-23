@@ -137,22 +137,22 @@ docker-run-env:
 
 # Docker Compose commands
 docker-compose-up:
-	docker-compose up -d
+	docker compose up -d || docker-compose up -d
 
 docker-compose-down:
-	docker-compose down
+	docker compose down || docker-compose down
 
 docker-compose-logs:
-	docker-compose logs -f
+	docker compose logs -f || docker-compose logs -f
 
 docker-compose-build:
-	docker-compose build
+	docker compose build || docker-compose build
 
 docker-compose-restart:
-	docker-compose restart
+	docker compose restart || docker-compose restart
 
 docker-compose-test:
-	docker-compose up --build --abort-on-container-exit
+	docker compose up --build --abort-on-container-exit || docker-compose up --build --abort-on-container-exit
 
 # Generate documentation
 docs:

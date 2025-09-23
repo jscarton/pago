@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/mux"
 )
@@ -92,7 +93,16 @@ func (s *Server) Start() error {
 	addr := fmt.Sprintf(":%d", s.port)
 	log.Printf("Starting Pago server on port %d", s.port)
 	log.Printf("API endpoints available at http://localhost%s/api/v1", addr)
-	return http.ListenAndServe(addr, s.router)
+
+	server := &http.Server{
+		Addr:         addr,
+		Handler:      s.router,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	return server.ListenAndServe()
 }
 
 // StartTLS starts the HTTP server with TLS.
@@ -100,7 +110,16 @@ func (s *Server) StartTLS(certFile, keyFile string) error {
 	addr := fmt.Sprintf(":%d", s.port)
 	log.Printf("Starting Pago server with TLS on port %d", s.port)
 	log.Printf("API endpoints available at https://localhost%s/api/v1", addr)
-	return http.ListenAndServeTLS(addr, certFile, keyFile, s.router)
+
+	server := &http.Server{
+		Addr:         addr,
+		Handler:      s.router,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	return server.ListenAndServeTLS(certFile, keyFile)
 }
 
 // GetRouter returns the underlying router for custom route registration.

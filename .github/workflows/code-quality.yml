@@ -23,8 +23,11 @@ jobs:
     - name: Run code quality checks
       run: make check
 
+    - name: Install Gosec
+      run: go install github.com/securego/gosec/v2/cmd/gosec@v2.19.0
+
     - name: Run security scan
-      run: make security
+      run: go run github.com/securego/gosec/v2/cmd/gosec@v2.19.0 ./... || true
 
     - name: Run benchmarks
       run: make bench

@@ -1,4 +1,4 @@
-# Pago - Postgres API to GO
+# Pago - Postgres Api for GO
 
 [![Go Report Card](https://goreportcard.com/badge/github.com/jscarton/pago)](https://goreportcard.com/report/github.com/jscarton/pago)
 [![GoDoc](https://godoc.org/github.com/jscarton/pago?status.svg)](https://godoc.org/github.com/jscarton/pago)

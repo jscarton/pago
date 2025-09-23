@@ -36,8 +36,6 @@ builds:
 
 archives:
   - id: pago
-    builds:
-      - pago
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
@@ -81,42 +79,15 @@ changelog:
       - '^ci:'
   use: git
 
-docker_manifests:
-  - name_template: "jscarton/pago:{{ .Version }}"
-    image_templates:
-      - "jscarton/pago:{{ .Version }}-amd64"
-      - "jscarton/pago:{{ .Version }}-arm64"
-  - name_template: "jscarton/pago:latest"
-    image_templates:
-      - "jscarton/pago:latest-amd64"
-      - "jscarton/pago:latest-arm64"
-
 dockers:
-  - id: pago-amd64
+  - id: pago
     image_templates:
-      - "jscarton/pago:{{ .Version }}-amd64"
-      - "jscarton/pago:latest-amd64"
+      - "jscarton/pago:{{ .Version }}"
+      - "jscarton/pago:latest"
     dockerfile: Dockerfile
     goos: linux
     goarch: amd64
     build_flag_templates:
-      - --platform=linux/amd64
-      - --label=org.opencontainers.image.title=Pago
-      - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
-      - --label=org.opencontainers.image.url=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.source=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.version={{ .Version }}
-      - --label=org.opencontainers.image.created={{ .Date }}
-      - --label=org.opencontainers.image.revision={{ .FullCommit }}
-  - id: pago-arm64
-    image_templates:
-      - "jscarton/pago:{{ .Version }}-arm64"
-      - "jscarton/pago:latest-arm64"
-    dockerfile: Dockerfile
-    goos: linux
-    goarch: arm64
-    build_flag_templates:
-      - --platform=linux/arm64
       - --label=org.opencontainers.image.title=Pago
       - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
       - --label=org.opencontainers.image.url=https://github.com/jscarton/pago

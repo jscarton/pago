@@ -47,7 +47,6 @@ archives:
       - env.example
       - examples/
       - setup-env.sh
-      - Dockerfile
       - Makefile
       - .goreleaser.yml
 
@@ -79,23 +78,6 @@ changelog:
       - '^ci:'
   use: git
 
-dockers:
-  - id: pago
-    image_templates:
-      - "jscarton/pago:{{ .Version }}"
-      - "jscarton/pago:latest"
-    dockerfile: Dockerfile
-    goos: linux
-    goarch: amd64
-    build_flag_templates:
-      - --label=org.opencontainers.image.title=Pago
-      - --label=org.opencontainers.image.description=Postgres API to GO - REST API for PostgreSQL databases
-      - --label=org.opencontainers.image.url=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.source=https://github.com/jscarton/pago
-      - --label=org.opencontainers.image.version={{ .Version }}
-      - --label=org.opencontainers.image.created={{ .Date }}
-      - --label=org.opencontainers.image.revision={{ .FullCommit }}
-
 release:
   draft: false
   prerelease: auto
@@ -118,11 +100,6 @@ release:
     go get github.com/jscarton/pago
     ```
 
-    ### Docker
-
-    ```bash
-    docker pull jscarton/pago:latest
-    ```
 
     ## Quick Start
 
@@ -148,7 +125,6 @@ release:
     - ✅ Automatic schema introspection
     - ✅ CRUD operations on tables and views
     - ✅ Environment-based configuration
-    - ✅ Docker support
     - ✅ Comprehensive examples
     - ✅ Unit tests and CI/CD
 

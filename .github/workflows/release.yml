@@ -62,11 +62,5 @@ jobs:
           ```bash
           go get github.com/jscarton/pago@${{ github.ref }}
           ```
-          
-          ### Docker
-          
-          ```bash
-          docker pull jscarton/pago:${{ github.ref }}
-          ```
         draft: false
         prerelease: false
